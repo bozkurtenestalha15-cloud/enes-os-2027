@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>ENES OS 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f35;--panel2:#1a2944;--line:#293a58;--txt:#edf3ff;--muted:#9fb0ca;--blue:#65a8ff;--green:#39c98a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d35,#080e19 65%);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:25px;font-weight:900;letter-spacing:1px}.sub{font-size:12px;color:var(--muted)}.pill{background:#203653;color:#a9d1ff;border:1px solid #35577f;padding:6px 10px;border-radius:30px;font-size:12px}
+h1{font-size:25px;margin:22px 0 4px}h2{font-size:19px;margin:0 0 12px}.card{background:rgba(19,31,53,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 28px #0002}
+input,textarea,button{font:inherit}input[type=date],textarea{width:100%;background:#0c1729;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:7px}
+.datebar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.dayname{font-size:23px;font-weight:800}.muted{color:var(--muted);font-size:13px}
+.progressline{height:10px;background:#263752;border-radius:20px;overflow:hidden;margin:9px 0}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#3a9dff,#39d69a);width:0}
+.task{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #263650;align-items:flex-start}.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:var(--green);flex:none;margin-top:2px}.time{font-size:12px;color:#9eb9dc;font-weight:700}.taskname{line-height:1.35}.done .taskname{text-decoration:line-through;color:#8293ad}
+.tag{font-size:11px;color:#9fc9ff;background:#1c3554;border-radius:6px;padding:3px 7px;display:inline-block;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0d192c;padding:12px;border-radius:12px}.metric strong{font-size:22px;display:block}.btnrow{display:flex;flex-wrap:wrap;gap:8px}.btn{border:1px solid #3b5a80;background:#1a3556;color:#eaf4ff;border-radius:11px;padding:10px 13px;cursor:pointer}.btn.secondary{background:#111d31}.btn.danger{border-color:#76444b;background:#3a2029}.small{font-size:12px;color:var(--muted)}textarea{min-height:65px;resize:vertical}.foot{text-align:center;color:#71839e;font-size:12px;padding:20px}
+details summary{cursor:pointer;font-weight:700}.hidden{display:none}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">⚡ ENES OS</div><div class="sub">2027 • KİŞİSEL GELİŞİM PANELİ</div></div><span class="pill">SÜRÜM 1.0</span></header>
+<h1>Günlük kontrol paneli</h1><div class="muted">Planını aç, görevlerini tamamla, ilerlemeni takip et.</div>
+<section class="card">
+ <div class="datebar"><div><label class="muted" for="date">Tarih seç</label><input id="date" type="date" min="2027-01-01" max="2027-12-31" value="2027-01-01"></div><span class="pill" id="dayType">HAFTA İÇİ</span></div>
+ <div style="margin-top:14px"><div class="dayname" id="dayName">Cuma</div><div class="muted" id="prettyDate"></div></div>
+ <div class="progressline"><span id="bar"></span></div><div class="top"><strong id="percent">0% tamamlandı</strong><span class="muted" id="count">0 / 0 görev</span></div>
+</section>
+<section class="card"><h2>🗓️ Günün saatlik programı</h2><div id="tasks"></div></section>
+<section class="card"><h2>🎯 Bu ayın hedefleri</h2><div class="grid" id="monthly"></div></section>
+<section class="card"><h2>📝 Günlük notlar</h2><label class="muted">Bugün öğrendiğim bir şey</label><textarea id="learned" placeholder="Bugün ne öğrendin?"></textarea><label class="muted">Yarın ilk yapacağım iş</label><textarea id="tomorrow" placeholder="Yarının ilk görevi..."></textarea><div class="small" id="saved">Değişiklikler bu telefona otomatik kaydedilir.</div></section>
+<section class="card"><h2>📊 Haftalık değerlendirme</h2><div id="weekly"></div><div class="top" style="margin-top:12px"><strong id="weekPercent">0%</strong><span class="muted">haftalık kontrol</span></div><div class="progressline"><span id="weekBar"></span></div></section>
+<section class="card"><h2>💾 Yedekleme ve ayarlar</h2><p class="small">Telefon değiştirirsen ilerlemeni JSON dosyası olarak dışa aktarabilir, sonra geri yükleyebilirsin.</p><div class="btnrow"><button class="btn" id="export">Yedeği indir</button><label class="btn secondary" for="importFile">Yedeği yükle</label><input id="importFile" class="hidden" type="file" accept="application/json"><button class="btn danger" id="reset">Bu günün tiklerini sıfırla</button></div></section>
+<div class="foot">“Mükemmel olmak zorunda değilim. Her gün küçük bir adım atacağım.”<br>ENES OS 2027</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const months=[
+["Eksikleri belirle, takip defteri kur.","Am/is/are, Present Simple.","Alfabe, telaffuz, selamlaşma, sayılar.","print, değişken, input; proje amacı."],
+["Matematik/fen soru rutini.","Soru ve olumsuz cümleler.","Zamirler, sein/haben, tanışma.","Veri türleri, işlemler, hesap makinesi."],
+["Yanlış defteri ve konu testleri.","Have/has, there is/are.","Artikel, basit cümle, aile/okul.","if/else, döngüler, 10 alıştırma."],
+["Zayıf konulara hedefli tekrar.","Can/can't, kısa paragraf.","Saatler, günlük rutin, soru-cevap.","Listeler; proje blok şeması."],
+["Sınav hazırlığı ve yanlış analizi.","Kısa yazı ve dinleme.","A1 kelime ve kalıp tekrarı.","Fonksiyonlara giriş; parça listesi."],
+["Yıl sonu değerlendirmesi.","İlk yarı tekrar, kısa konuşma.","A1 konularını tekrar.","Mini program; tasarımı gözden geçir."],
+["Yazın hafif akademik tekrar.","Okuma, dinleme, kelime.","A1 günlük konular, diyalog.","Fonksiyonlar, listeler, örnek veri."],
+["Yeni dönem hazırlığı.","Kısa yazı ve konuşma.","A1 tekrar, uygunsa A2 hazırlığı.","Hata ayıklama, prototip planı."],
+["Okul düzenini kur.","Temel zamanlar ve okuma.","Günlük yaşam kelimeleri.","Proje kod iskeleti/simülasyon."],
+["Sınavlara göre esnet.","Dinleme ve paragraf.","Soru-cevap, A1 pekiştirme.","Örnek sensör verisi, uyarı mantığı."],
+["Ders performansı ve eksik kapatma.","Daha uzun metin ve konuşma.","A1 tekrar, uygunsa A2.","Proje raporu ve üniversite araştırması."],
+["Yıl sonu değerlendirmesi.","Yıl içi tekrar ve örnek yazı.","Seviye öz değerlendirmesi.","Kodu düzenle, proje sunumu."]
+];
+const weekday=[
+["06.30–06.45","Uyan, yatağını düzelt, kişisel bakım."],["06.45–07.10","Kahvaltı ve okula hazırlanma."],["07.10–16.30","Okul ve ulaşım."],["16.30–17.10","Eve geliş, atıştırmalık ve dinlenme."],["17.10–17.50","OKUL: Ödev, matematik/fen tekrarı veya sınava hazırlık."],["17.50–18.00","Mola, su ve kısa hareket."],["18.00–18.20","İNGİLİZCE: Günün dil görevi."],["18.20–18.25","Kısa mola."],["18.25–18.45","ALMANCA: Kelime, telaffuz veya gramer."],["18.45–19.00","Mola ve ibadet vakitlerine göre esnek ara."],["19.00–19.25","PYTHON: Konuyu öğren, kodu kendin yaz ve çalıştır."],["19.25–19.35","Mola."],["19.35–19.50","MÜHENDİSLİK: Akıllı masa projesinde küçük adım."],["19.50–20.30","Akşam yemeği, aile zamanı ve ibadet."],["20.30–21.00","Tamamlanmamış okul işi/yanlış defteri. İş yoksa serbest zaman."],["21.00–21.45","Oyun, hobi veya arkadaşlarla sohbet."],["21.45–22.00","Çanta, kıyafet ve ertesi günün planı."],["22.00–22.25","Ekranı azalt, kişisel bakım ve uyku hazırlığı."],["22.30","UYKU."]
+];
+const weekendSat=[["09.00–09.30","Uyanış, bakım ve kahvaltı."],["09.30–10.00","Odayı toparla, bugünün planına bak."],["10.00–10.45","OKUL: Zor konu ve soru çözümü."],["10.45–11.00","Mola."],["11.00–11.30","İNGİLİZCE: Okuma/dinleme."],["11.30–11.40","Mola."],["11.40–12.10","ALMANCA: Yeni konu ve sesli cümle."],["12.10–13.30","Öğle yemeği, ibadet, aile ve serbest zaman."],["13.30–14.10","PYTHON: Haftalık kod görevi."],["14.10–14.30","Mola ve hareket."],["14.30–15.00","MÜHENDİSLİK: Araştırma ve tasarım."],["15.00 sonrası","Spor, dışarı, arkadaşlar, aile, oyun ve dinlenme."],["21.45–22.30","Serbest zamanın sonu, ekranı azalt."],["23.00","UYKU."]];
+const weekendSun=weekendSat.map(x=>[...x]);weekendSun[1][1]="Haftalık değerlendirme ve plan.";weekendSun[2][1]="OKUL: Eksik konu veya deneme analizi.";weekendSun[4][1]="İNGİLİZCE: Haftalık kelime tekrarı.";weekendSun[6][1]="ALMANCA: Kelime ve mini diyalog.";weekendSun[8][1]="PYTHON: Tekrar veya hata düzeltme.";weekendSun[10][1]="Proje notlarını ve haftalık çıktıyı düzenle.";
+const dayNames=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const weeklyNames=["Okul eksiklerini kapattım.","İngilizce kelimelerimi tekrar ettim.","Almanca tekrarımı yaptım.","Python kodumu tekrar çalıştırdım.","Mühendislik projemde ilerledim.","Gelecek haftanın hedeflerini belirledim.","Dinlenmeye ve aileme zaman ayırdım."];
+let data=JSON.parse(localStorage.getItem("enesos2027")||'{"checks":{},"notes":{},"weekly":{}}');
+function save(){localStorage.setItem("enesos2027",JSON.stringify(data));$("saved").textContent="✓ Bu telefona kaydedildi."}
+function render(){
+ const d=$("date").value;if(!d)return;const dt=new Date(d+"T12:00:00");if(dt.getFullYear()!==2027){alert("Lütfen 2027 içinde bir tarih seç.");return}
+ const dow=dt.getDay(),m=dt.getMonth(),tasks=dow===0?weekendSun:dow===6?weekendSat:weekday;
+ $("dayName").textContent=dayNames[dow];$("prettyDate").textContent=dt.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});$("dayType").textContent=dow===0||dow===6?"HAFTA SONU":"HAFTA İÇİ";
+ const checks=data.checks[d]||[];let done=0;$("tasks").innerHTML="";
+ tasks.forEach((t,i)=>{const id="t"+i,checked=checks.includes(id);if(checked)done++;const row=document.createElement("label");row.className="task"+(checked?" done":"");row.innerHTML=`<input type="checkbox" ${checked?"checked":""}><div><div class="time">${t[0]}</div><div class="taskname"></div></div>`;row.querySelector(".taskname").textContent=t[1];row.querySelector("input").addEventListener("change",e=>{let a=data.checks[d]||[];data.checks[d]=e.target.checked?[...a,id]:a.filter(x=>x!==id);save();render()});$("tasks").append(row)});
+ const pct=Math.round(done/tasks.length*100);$("percent").textContent=pct+"% tamamlandı";$("count").textContent=done+" / "+tasks.length+" görev";$("bar").style.width=pct+"%";
+ $("monthly").innerHTML="";["Okul","İngilizce","Almanca","Python / Proje"].forEach((n,i)=>{const div=document.createElement("div");div.className="metric";div.innerHTML=`<span class="small">${n}</span><div></div>`;div.querySelector("div").textContent=months[m][i];$("monthly").append(div)});
+ const note=data.notes[d]||{};$("learned").value=note.learned||"";$("tomorrow").value=note.tomorrow||"";
+ renderWeekly(d);
+}
+function renderWeekly(d){const dt=new Date(d+"T12:00:00"),s=new Date(dt);s.setDate(dt.getDate()-((dt.getDay()+6)%7));const key=s.toISOString().slice(0,10),arr=data.weekly[key]||[];$("weekly").innerHTML="";weeklyNames.forEach((n,i)=>{const l=document.createElement("label");l.className="task";l.innerHTML=`<input type="checkbox" ${arr.includes(i)?"checked":""}><div class="taskname"></div>`;l.querySelector(".taskname").textContent=n;l.querySelector("input").onchange=e=>{data.weekly[key]=e.target.checked?[...arr,i]:arr.filter(x=>x!==i);save();renderWeekly(d)};$("weekly").append(l)});let p=Math.round(arr.length/7*100);$("weekPercent").textContent=p+"%";$("weekBar").style.width=p+"%"}
+$("date").addEventListener("change",render);
+["learned","tomorrow"].forEach(id=>$(id).addEventListener("input",()=>{const d=$("date").value;data.notes[d]=data.notes[d]||{};data.notes[d][id]=$(id).value;save()}));
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="enes-os-2027-yedek.json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const v=JSON.parse(await f.text());if(!v.checks||!v.notes||!v.weekly)throw Error();data=v;save();render();alert("Yedek başarıyla yüklendi.")}catch{alert("Yedek dosyası okunamadı.")}};
+$("reset").onclick=()=>{if(confirm("Seçili günün tüm tikleri silinsin mi?")){delete data.checks[$("date").value];save();render()}};
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
